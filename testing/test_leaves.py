@@ -1,5 +1,6 @@
 """The leaf layout holds together: listed, packaged and a pure namespace."""
 
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -21,6 +22,14 @@ def test_every_leaf_is_packaged_the_same_way():
         assert (pkg / "VERSION").read_text().strip()
         assert f'name = "vida-{Path(leaf).name}"' in (pkg / "pyproject.toml").read_text()
         assert (pkg / "setup.py").resolve() == ROOT / "leaf_setup.py"
+
+
+def test_versions_move_together():
+    """PyPI refuses a re-upload, and a release uploads every wheel."""
+    root = (ROOT / "pyproject.toml").read_text()
+    version = re.search(r'^version = "(.+)"$', root, re.MULTILINE).group(1)
+    for leaf in _listed():
+        assert (ROOT / leaf / "_pkg" / "VERSION").read_text().strip() == version, leaf
 
 
 def test_vida_stays_a_namespace():

@@ -13,6 +13,8 @@ helpers live in `testing/`. Tests needing sample media skip until `git lfs pull`
 `VIDA_LIVE_SMOKE=1 uv run pytest vida/client/test/test_live_smoke.py` calls the
 real OpenRouter API. Run it after changing a default model id.
 
+Pull requests run the checks in `.github/workflows/ci.yml`.
+
 ## Layout of a package
 
 ```

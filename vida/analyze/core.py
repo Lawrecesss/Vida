@@ -14,12 +14,12 @@ import os
 import shutil
 
 from vida.analyze.prompts import build_frames_prompt, build_synthesis_prompt, build_video_prompt
-from vida.config import AnalysisConfig
-from vida.errors import AnalysisError
-from vida.llm import OpenRouterClient, strip_reasoning
+from vida.common.config import AnalysisConfig
+from vida.common.errors import AnalysisError
+from vida.common.llm import OpenRouterClient, strip_reasoning
+from vida.common.types import Analysis, MediaInfo, SegmentAnalysis, Transcript
 from vida.media.frames import extract_frames
 from vida.media.video import VideoSegment, segment_video
-from vida.types import Analysis, MediaInfo, SegmentAnalysis, Transcript
 
 __all__ = ["analyze_video"]
 
@@ -194,7 +194,7 @@ async def analyze_video(
         work_dir: Scratch directory for clips and frames.
 
     Returns:
-        An :class:`~vida.types.Analysis` with a summary and per-clip detail.
+        An :class:`~vida.common.types.Analysis` with a summary and per-clip detail.
     """
     config = config or AnalysisConfig()
     fits_whole = (

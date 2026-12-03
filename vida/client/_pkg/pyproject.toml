@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vida-client"
+description = "The Vida client and the vida command line (vida.client)"
+dynamic = ["version"]
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Lin Htet Shein", email = "lhshein14@gmail.com" }]
+dependencies = [
+    "vida-common>=0.2.0",
+    "vida-media>=0.2.0",
+    "vida-asr>=0.2.0",
+    "vida-translate>=0.2.0",
+    "vida-analyze>=0.2.0",
+    "vida-separation>=0.2.0",
+]
+
+[project.scripts]
+vida = "vida.client.cli:main"

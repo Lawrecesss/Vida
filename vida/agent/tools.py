@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 
 from vida.client import Vida
-from vida.errors import VidaError
+from vida.common.errors import VidaError
 
 __all__ = ["build_tools"]
 
@@ -26,7 +26,7 @@ def build_tools(vida: Vida | None = None) -> list:
     try:
         from langchain_core.tools import tool
     except ImportError as exc:  # pragma: no cover - optional extra
-        from vida.errors import MissingDependencyError
+        from vida.common.errors import MissingDependencyError
 
         raise MissingDependencyError("langchain-core", "agent") from exc
 

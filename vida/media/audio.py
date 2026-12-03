@@ -13,11 +13,12 @@ import logging
 import os
 import re
 
-from vida.errors import MediaError
+from vida.common.errors import MediaError
 from vida.media.ffmpeg import arun, ffmpeg_path
 
 __all__ = [
     "extract_audio",
+    "extract_mix",
     "split_audio",
     "cut_audio",
     "AudioChunk",
@@ -133,6 +134,38 @@ async def extract_audio(
         command += ["-af", graph]
     command += [
         "-ac", "1",                 # mono
+        "-ar", str(sample_rate),
+        "-c:a", "flac",
+        "-loglevel", "error",
+        out_path,
+    ]
+    await arun(command, timeout=timeout)
+    return out_path
+
+
+async def extract_mix(
+    video_path: str,
+    out_path: str,
+    *,
+    sample_rate: int,
+    audio_filter: str | None = None,
+    dialogue_filter: str | None = None,
+    timeout: float = 900.0,
+) -> str:
+    """Pull the first audio track out as stereo FLAC, for speech isolation.
+
+    The counterpart to :func:`extract_audio`, which produces what an ASR model
+    wants. A separation model wants the opposite: stereo, full band, and by
+    default no filtering at all. ``dialogue_filter`` still runs first, while the
+    source channel layout exists.
+    """
+    os.makedirs(os.path.dirname(os.path.abspath(out_path)) or ".", exist_ok=True)
+    command = [ffmpeg_path(), "-y", "-i", video_path, "-vn", "-map", "0:a:0"]
+    graph = ",".join(stage for stage in (dialogue_filter, audio_filter) if stage)
+    if graph:
+        command += ["-af", graph]
+    command += [
+        "-ac", "2",
         "-ar", str(sample_rate),
         "-c:a", "flac",
         "-loglevel", "error",

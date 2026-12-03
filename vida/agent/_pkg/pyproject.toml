@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vida-agent"
+description = "LangGraph ReAct agent over the Vida client (vida.agent)"
+dynamic = ["version"]
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Lin Htet Shein", email = "lhshein14@gmail.com" }]
+dependencies = [
+    "vida-client>=0.2.0",
+    "langgraph>=0.2",
+    "langchain-core>=0.3",
+    "langchain-openrouter>=0.2",
+]

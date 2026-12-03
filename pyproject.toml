@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "vida-sdk"
-version = "0.1.2"
+version = "0.2.0"
 description = "Video to subtitles in any language — fast transcription, translation, and visual analysis with timestamps intact"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -19,56 +19,63 @@ classifiers = [
 ]
 
 dependencies = [
-    "httpx>=0.27",
-    "pydantic>=2.7",
-    "python-dotenv>=1.0",
-    "imageio-ffmpeg>=0.5",
+    "vida-common>=0.2.0",
+    "vida-media>=0.2.0",
+    "vida-asr>=0.2.0",
+    "vida-translate>=0.2.0",
+    "vida-analyze>=0.2.0",
+    "vida-separation>=0.2.0",
+    "vida-client>=0.2.0",
 ]
 
 [project.optional-dependencies]
-# ASR backends. The default `openrouter` backend needs no extra: it is plain
-# HTTP over the httpx already in `dependencies`, against the same provider
-# translation and analysis use. These two are the alternatives.
-openai = ["openai>=1.40"]
-local = ["faster-whisper>=1.0"]
-# CUDA 12 runtime for the local backend's GPU path, for people who have an
-# NVIDIA card. Deliberately outside `local` and `all`: it is ~1.4 GB of wheels
-# that do nothing on a CPU-only or Apple machine. CTranslate2 4.x wants cuBLAS
-# 12 and cuDNN 9 specifically, hence the upper bound.
-cuda = ["nvidia-cublas-cu12>=12.3", "nvidia-cudnn-cu12>=9.0,<10"]
-# LLM-backed translation / analysis providers
-agent = ["langgraph>=0.2", "langchain-core>=0.3", "langchain-openrouter>=0.2"]
-# Everything
-all = [
-    "openai>=1.40",
-    "faster-whisper>=1.0",
-    "langgraph>=0.2",
-    "langchain-core>=0.3",
-    "langchain-openrouter>=0.2",
-]
+openai = ["vida-asr[openai]>=0.2.0"]
+local = ["vida-asr[local]>=0.2.0"]
+# CUDA 12 runtime for the local backend's GPU path. Outside `local` and `all`:
+# ~1.4 GB of wheels that do nothing without an NVIDIA card.
+cuda = ["vida-asr[cuda]>=0.2.0"]
+# Speech isolation. Pick exactly one: they install different ONNX Runtime builds
+# that overwrite each other. Both pull PyTorch, so neither is in `all`.
+separation-cpu = ["vida-separation[cpu]>=0.2.0"]
+separation-gpu = ["vida-separation[gpu]>=0.2.0"]
+agent = ["vida-agent>=0.2.0"]
+all = ["vida-asr[openai,local]>=0.2.0", "vida-agent>=0.2.0"]
 dev = ["pytest>=8.0", "pytest-asyncio>=0.24", "ruff>=0.6"]
 # Word-error-rate scoring for the transcription accuracy harness in evals/asr.
 # Not in `dev`: the unit suite never scores accuracy, and jiwer is only needed
 # by someone actually running fixtures.
 eval = ["jiwer>=3.0"]
 
-[project.scripts]
-vida = "vida.cli:main"
-
 [project.urls]
 Homepage = "https://github.com/Lawrecesss/Vida"
 
+# vida-sdk carries no code of its own: it installs the leaves.
 [tool.hatch.build.targets.wheel]
-packages = ["vida"]
+bypass-selection = true
 
-# The repo also carries the demo app (backend/, frontend/) and an LFS-tracked
-# sample video in vids/. None of that belongs in a source distribution.
-[tool.hatch.build.targets.sdist]
-only-include = ["vida", "tests", "README.md", "LICENSE", ".env.example"]
+[tool.uv.workspace]
+members = ["vida/*/_pkg"]
+
+[tool.uv.sources]
+vida-common = { workspace = true }
+vida-media = { workspace = true }
+vida-asr = { workspace = true }
+vida-translate = { workspace = true }
+vida-analyze = { workspace = true }
+vida-separation = { workspace = true }
+vida-client = { workspace = true }
+vida-agent = { workspace = true }
+
+[tool.uv]
+conflicts = [
+    [{ package = "vida-sdk", extra = "separation-cpu" }, { package = "vida-sdk", extra = "separation-gpu" }],
+    [{ package = "vida-separation", extra = "cpu" }, { package = "vida-separation", extra = "gpu" }],
+]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
-testpaths = ["tests"]
+testpaths = ["vida", "testing"]
+pythonpath = ["testing"]
 
 [tool.ruff]
 line-length = 100
@@ -84,4 +91,4 @@ ignore = [
 ]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/*" = ["B011"]
+"**/test/*" = ["B011"]

@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # The build context is the REPO ROOT, not backend/. requirements.txt installs
-# the SDK with `-e ../`, so vida/ and pyproject.toml have to be inside the
+# the leaf packages from ../vida, so vida/ and leaf_setup.py have to be inside the
 # context — compose.yaml sets `context: .` for exactly that reason, and a bare
 # `docker build backend/` cannot work.
 
@@ -15,15 +15,14 @@ RUN python -m venv /opt/venv
 ENV PATH="/opt/venv/bin:$PATH"
 
 # Only what the install itself reads, so editing the frontend or the evals does
-# not invalidate this layer. README.md is here because pyproject.toml names it
-# as the project readme and hatchling opens it while building the SDK.
+# not invalidate this layer.
 WORKDIR /app
-COPY pyproject.toml README.md ./
+COPY leaf_setup.py ./
 COPY vida/ ./vida/
 COPY backend/requirements.txt ./backend/requirements.txt
 
-# Installed from backend/, so the `-e ../` inside requirements.txt lands on /app
-# whether pip resolves it against the file or against the working directory.
+# Installed from backend/, so the `-e ../vida/...` paths in requirements.txt land
+# on /app whether pip resolves them against the file or the working directory.
 WORKDIR /app/backend
 RUN pip install -r requirements.txt
 
@@ -47,7 +46,7 @@ COPY --from=builder /opt/venv /opt/venv
 # The SDK went in editable, so its source has to sit at the same path it had at
 # build time — /app — or the .pth left in site-packages points at nothing.
 WORKDIR /app
-COPY pyproject.toml README.md ./
+COPY leaf_setup.py ./
 COPY vida/ ./vida/
 COPY backend/ ./backend/
 

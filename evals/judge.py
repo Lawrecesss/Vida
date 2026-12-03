@@ -16,7 +16,7 @@ import asyncio
 import re
 from dataclasses import dataclass
 
-from vida.llm import OpenRouterClient, strip_reasoning
+from vida.common.llm import OpenRouterClient, strip_reasoning
 
 __all__ = ["Question", "Verdict", "score_arm"]
 

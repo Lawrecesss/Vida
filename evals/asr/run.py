@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import hashlib
 import json
 import os
 import sys
@@ -28,9 +29,14 @@ import time
 from evals.asr.fixtures import Fixture, load_manifest, read_reference
 from evals.asr.report import print_report
 from evals.asr.score import score_transcript
-from vida import Vida
-from vida.config import ASRConfig, VidaConfig
-from vida.errors import VidaError
+from vida.client import Vida
+from vida.common.config import ASRConfig, VidaConfig
+from vida.common.errors import VidaError
+
+
+def _digest(text: str) -> str:
+    """A short tag for a filter chain, which is too long for a filename."""
+    return hashlib.sha1(text.encode()).hexdigest()[:6]
 
 
 def _parse_configs(spec: str, args) -> list[tuple[str, ASRConfig]]:
@@ -62,6 +68,18 @@ def _parse_configs(spec: str, args) -> list[tuple[str, ASRConfig]]:
         if args.adaptive_denoise:
             config.adaptive_denoise = True
             label += "+adaptive"
+        if args.speech_isolation:
+            config.speech_isolation = True
+            label += "+isolated"
+            if args.isolation_model:
+                config.isolation_model = args.isolation_model
+                label += f"+{args.isolation_model}"
+            if args.isolation_filter is not None:
+                config.isolation_filter = args.isolation_filter
+                label += f"+post{_digest(args.isolation_filter)}"
+            if args.isolation_prefilter:
+                config.isolation_prefilter = args.isolation_prefilter
+                label += f"+pre{_digest(args.isolation_prefilter)}"
         if args.chunk_seconds:
             config.chunk_seconds = args.chunk_seconds
             label += f"+chunk{args.chunk_seconds:g}"
@@ -242,6 +260,17 @@ def main() -> int:
     run.add_argument(
         "--adaptive-denoise", action="store_true",
         help="Shape the denoise chain to each source's measured noise floor.",
+    )
+    run.add_argument(
+        "--speech-isolation", action="store_true", help="Transcribe the isolated vocal stem."
+    )
+    run.add_argument("--isolation-model", default=None, help="audio-separator model filename.")
+    run.add_argument(
+        "--isolation-filter", default=None,
+        help="ffmpeg chain for the vocal stem; pass an empty string for none.",
+    )
+    run.add_argument(
+        "--isolation-prefilter", default=None, help="ffmpeg chain applied before separation."
     )
     run.add_argument("--chunk-seconds", type=float, default=None)
     run.add_argument("--force", action="store_true", help="Re-transcribe cached fixtures.")

@@ -33,11 +33,11 @@ import os
 
 from vida.asr.base import Transcriber
 from vida.asr.whisper_response import get_field, read_bytes, to_transcript
-from vida.config import ASRConfig
-from vida.errors import TranscriptionError, VidaError
-from vida.llm import OpenRouterClient
+from vida.common.config import ASRConfig
+from vida.common.errors import TranscriptionError, VidaError
+from vida.common.llm import OpenRouterClient
+from vida.common.types import Transcript
 from vida.media.video import probe
-from vida.types import Transcript
 
 __all__ = ["OpenRouterTranscriber", "PROMPT_PROVIDERS"]
 

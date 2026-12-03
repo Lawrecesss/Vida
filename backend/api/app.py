@@ -10,7 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from api.deps import close_vida
 from api.router import router
-from vida import __version__
+from vida.client import __version__
 
 
 @asynccontextmanager

@@ -24,9 +24,9 @@ import time
 from evals.arms import ARMS, run_arm
 from evals.judge import Question, score_arm
 from evals.report import print_report
-from vida import Vida
-from vida.config import VidaConfig
-from vida.errors import VidaError
+from vida.client import Vida
+from vida.common.config import VidaConfig
+from vida.common.errors import VidaError
 from vida.media.video import probe
 
 _VIDEO_EXTENSIONS = {".mp4", ".mov", ".mkv", ".webm", ".avi", ".m4v", ".mpg", ".mpeg"}
@@ -123,7 +123,7 @@ async def _run(args) -> None:
                         result = await run_arm(
                             arm,
                             media,
-                            client=vida.llm,
+                            client=vida.common.llm,
                             model=args.model or config.analysis.model,
                             synthesis_model=(
                                 args.synthesis_model or config.analysis.synthesis_model
@@ -181,7 +181,7 @@ async def _score(args) -> None:
             verdicts = await score_arm(
                 result["summary"],
                 questions,
-                client=vida.llm,
+                client=vida.common.llm,
                 model=args.judge_model or config.analysis.synthesis_model,
                 concurrency=args.concurrency,
             )

@@ -1,6 +1,6 @@
 """Measuring how noisy a source is, so the denoise chain can match it.
 
-The fixed chain in :data:`vida.config.DEFAULT_AUDIO_FILTER` ends up asserting a
+The fixed chain in :data:`vida.common.config.DEFAULT_AUDIO_FILTER` ends up asserting a
 noise floor: ``afftdn=nf=-30`` tells the denoiser the noise sits at -30 dBFS,
 and ``nr=20`` tells it to subtract 20 dB. Both are constants, and a constant is
 wrong in two directions at once. Measured over a 120 s recorded address with

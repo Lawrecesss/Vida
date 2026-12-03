@@ -20,6 +20,8 @@ frontend/
 evals/
 tests/
 vids/
+testing/
+vida/*/test/
 
 # Keys reach the container through compose's env_file, never baked into a layer.
 .env

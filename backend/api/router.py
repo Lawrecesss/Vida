@@ -12,9 +12,9 @@ from fastapi.responses import PlainTextResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
 from api.deps import MAX_UPLOAD_MB, UPLOAD_DIR, get_vida, resolve_upload, safe_upload_name
-from vida import Analysis, Transcript, VideoInsight, available_backends
-from vida.asr import BACKENDS
-from vida.errors import VidaError
+from vida.asr import BACKENDS, available_backends
+from vida.common.errors import VidaError
+from vida.common.types import Analysis, Transcript, VideoInsight
 
 router = APIRouter()
 

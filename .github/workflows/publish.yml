@@ -84,7 +84,7 @@ jobs:
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           VIDA_LIVE_SMOKE: "1"
-        run: pytest tests/test_live_smoke.py -q
+        run: pytest vida/client/test/test_live_smoke.py -q
 
   build:
     name: Build distributions
@@ -114,20 +114,23 @@ jobs:
           echo "Releasing version $version"
 
       - name: Build
-        run: uv build
+        # Wheels only: a leaf's source sits beside its _pkg/, out of reach of an sdist.
+        run: uv build --all-packages --wheel -o dist
 
       - name: Check metadata
         run: uvx twine check dist/*
 
       - name: No secrets in the artifacts
         # The repo carries a gitignored .env locally; make sure nothing of that
-        # shape can ride along in a distribution.
+        # shape can ride along in a wheel.
         run: |
-          if tar tzf dist/*.tar.gz | grep -E '(^|/)\.env$'; then
-            echo "::error::.env is present in the sdist"
-            exit 1
-          fi
-          echo "OK: no .env in the sdist"
+          for wheel in dist/*.whl; do
+            if python -m zipfile -l "$wheel" | grep -E '(^|/)\.env( |$)'; then
+              echo "::error::.env is present in $wheel"
+              exit 1
+            fi
+          done
+          echo "OK: no .env in the wheels"
 
       - uses: actions/upload-artifact@v7
         with:

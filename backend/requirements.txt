@@ -1,6 +1,13 @@
-# The pipeline itself lives in the `vida` SDK at the repo root.
-# Installed editable so backend changes and SDK changes stay in sync.
--e ../[agent]
+# The pipeline lives in the leaf packages under ../vida. They are installed
+# editable so backend changes and SDK changes stay in sync.
+-e ../vida/common/_pkg
+-e ../vida/media/_pkg
+-e ../vida/asr/_pkg
+-e ../vida/translate/_pkg
+-e ../vida/analyze/_pkg
+-e ../vida/separation/_pkg
+-e ../vida/client/_pkg
+-e ../vida/agent/_pkg
 
 fastapi>=0.115
 uvicorn[standard]>=0.30

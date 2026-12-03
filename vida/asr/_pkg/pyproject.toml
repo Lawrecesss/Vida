@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vida-asr"
+description = "Speech-to-text backends and the chunked transcription pipeline (vida.asr)"
+dynamic = ["version"]
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Lin Htet Shein", email = "lhshein14@gmail.com" }]
+dependencies = [
+    "vida-common>=0.2.0",
+    "vida-media>=0.2.0",
+]
+
+[project.optional-dependencies]
+openai = [
+    "openai>=1.40",
+]
+local = [
+    "faster-whisper>=1.0",
+]
+cuda = [
+    "nvidia-cublas-cu12>=12.3",
+    "nvidia-cudnn-cu12>=9.0,<10",
+]

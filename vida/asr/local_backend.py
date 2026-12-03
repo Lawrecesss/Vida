@@ -14,8 +14,8 @@ import logging
 from vida.asr.base import Transcriber
 from vida.asr.silence import is_repetition_loop, is_silence
 from vida.asr.whisper_response import logprob_to_confidence
-from vida.errors import MissingDependencyError, TranscriptionError
-from vida.types import Segment, Transcript
+from vida.common.errors import MissingDependencyError, TranscriptionError
+from vida.common.types import Segment, Transcript
 
 __all__ = ["LocalTranscriber"]
 

@@ -14,10 +14,10 @@ from __future__ import annotations
 import asyncio
 import re
 
-from vida.config import TranslationConfig
-from vida.errors import TranslationError
-from vida.llm import OpenRouterClient, strip_reasoning
-from vida.types import Segment, Transcript
+from vida.common.config import TranslationConfig
+from vida.common.errors import TranslationError
+from vida.common.llm import OpenRouterClient, strip_reasoning
+from vida.common.types import Segment, Transcript
 
 __all__ = ["translate_transcript", "translate_text"]
 
@@ -160,7 +160,7 @@ async def translate_transcript(
         config: Batch size, concurrency, and model overrides.
 
     Returns:
-        A new :class:`~vida.types.Transcript` with the same segment ids, start
+        A new :class:`~vida.common.types.Transcript` with the same segment ids, start
         and end times, and the text translated.
     """
     config = config or TranslationConfig()

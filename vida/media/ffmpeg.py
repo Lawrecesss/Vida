@@ -16,7 +16,7 @@ import re
 import shutil
 import subprocess
 
-from vida.errors import FFmpegNotFoundError, MediaError
+from vida.common.errors import FFmpegNotFoundError, MediaError
 
 __all__ = ["ffmpeg_path", "ffprobe_path", "run", "arun", "probe_raw"]
 

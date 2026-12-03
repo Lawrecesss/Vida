@@ -5,8 +5,8 @@ from __future__ import annotations
 import asyncio
 import os
 
+from vida.common.types import MediaInfo
 from vida.media.ffmpeg import arun, ffmpeg_path, probe_raw
-from vida.types import MediaInfo
 
 __all__ = ["probe", "segment_video", "VideoSegment"]
 

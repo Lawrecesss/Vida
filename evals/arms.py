@@ -20,10 +20,10 @@ import time
 from dataclasses import dataclass, field
 
 from vida.analyze.prompts import build_frames_prompt, build_synthesis_prompt, build_video_prompt
-from vida.llm import OpenRouterClient, strip_reasoning
+from vida.common.llm import OpenRouterClient, strip_reasoning
+from vida.common.types import MediaInfo, Transcript
 from vida.media.ffmpeg import arun, ffmpeg_path
 from vida.media.frames import extract_frames
-from vida.types import MediaInfo, Transcript
 
 __all__ = ["ARMS", "ArmResult", "WindowResult", "run_arm"]
 

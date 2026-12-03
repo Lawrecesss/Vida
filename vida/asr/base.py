@@ -4,14 +4,14 @@ from __future__ import annotations
 
 import abc
 
-from vida.config import ASRConfig
-from vida.types import Transcript
+from vida.common.config import ASRConfig
+from vida.common.types import Transcript
 
 __all__ = ["Transcriber"]
 
 
 class Transcriber(abc.ABC):
-    """Turns one audio file into a :class:`~vida.types.Transcript`.
+    """Turns one audio file into a :class:`~vida.common.types.Transcript`.
 
     Implementations only ever see a single, already-chunked audio file whose
     timeline starts at zero. Splitting long audio and shifting timestamps back

@@ -10,8 +10,8 @@ from collections.abc import AsyncIterator
 
 from vida.agent.tools import build_tools
 from vida.client import Vida
-from vida.config import VidaConfig
-from vida.errors import ConfigurationError, MissingDependencyError
+from vida.common.config import VidaConfig
+from vida.common.errors import ConfigurationError, MissingDependencyError
 
 __all__ = ["VidaAgent"]
 
@@ -41,7 +41,7 @@ class VidaAgent:
         config: VidaConfig | None = None,
         system_prompt: str = SYSTEM_PROMPT,
     ) -> None:
-        config = config or (vida.config if vida else VidaConfig())
+        config = config or (vida.common.config if vida else VidaConfig())
         if not config.openrouter_api_key:
             raise ConfigurationError("OPENROUTER_API_KEY is required for the agent.")
 

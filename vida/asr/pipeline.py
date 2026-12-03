@@ -15,10 +15,10 @@ import os
 from vida.asr.base import Transcriber
 from vida.asr.glossary import build_prompt
 from vida.asr.languages import to_code
-from vida.config import ASRConfig
-from vida.errors import MediaError, TranscriptionError, VidaError
+from vida.common.config import ASRConfig
+from vida.common.errors import MediaError, TranscriptionError, VidaError
+from vida.common.types import Segment, Transcript
 from vida.media.audio import AudioChunk, cut_audio, extract_audio, split_audio
-from vida.types import Segment, Transcript
 
 __all__ = ["transcribe_audio_file", "merge_chunk_transcripts", "detect_language"]
 

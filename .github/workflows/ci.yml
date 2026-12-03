@@ -1,0 +1,132 @@
+name: CI
+
+# Runs on every pull request and on main. Everything here is offline with respect
+# to model providers and needs no secrets; the live API check belongs to the
+# release workflow.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Lint and lockfile
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v10.0.1
+        with:
+          enable-cache: true
+      - name: uv.lock matches the pyproject files
+        run: uv lock --check
+      - name: Ruff
+        run: uvx ruff check .
+
+  test:
+    name: Test (py${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # Without the sample media the ffmpeg tests skip.
+          lfs: true
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: astral-sh/setup-uv@v10.0.1
+        with:
+          enable-cache: true
+      - name: Install
+        run: uv pip install --system -e '.[dev]'
+      - name: Test
+        run: pytest -q -rs
+
+  packages:
+    name: Wheels install on their own
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v10.0.1
+        with:
+          enable-cache: true
+      - name: Build
+        run: uv build --all-packages --wheel -o dist
+      - name: No wheel ships tests or vida/__init__.py
+        run: |
+          for wheel in dist/*.whl; do
+            if python -m zipfile -l "$wheel" | grep -E '^vida/__init__\.py|/test/'; then
+              echo "::error::unexpected file in $wheel"
+              exit 1
+            fi
+          done
+      - name: Each package imports with only its declared dependencies
+        # A shared environment hides a missing dependency: some other package
+        # has already installed it.
+        run: |
+          for path in $(sed -n 's/^- //p' leaves_path.yaml); do
+            leaf="${path##*/}"
+            echo "::group::vida-$leaf"
+            uv venv -q "/tmp/leaf-$leaf"
+            uv pip install -q --python "/tmp/leaf-$leaf" --find-links dist dist/vida_"$leaf"-*.whl
+            (cd /tmp && "/tmp/leaf-$leaf/bin/python" -c "import vida.$leaf")
+            echo "::endgroup::"
+          done
+      - name: vida-sdk installs a working command line
+        run: |
+          uv venv -q /tmp/sdk
+          uv pip install -q --python /tmp/sdk --find-links dist dist/vida_sdk-*.whl
+          cd /tmp
+          sdk/bin/python -c "from vida.client import Vida"
+          sdk/bin/vida --version
+          sdk/bin/vida backends
+
+  frontend:
+    name: Frontend lint and build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run lint
+      - run: npm run build
+
+  docker:
+    name: Docker images start
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build
+        run: docker compose build
+      - name: Both services answer
+        run: |
+          docker compose up -d --wait --wait-timeout 120
+          curl --fail --retry 10 --retry-delay 3 --retry-all-errors http://localhost:8000/health
+          curl --fail --retry 10 --retry-delay 3 --retry-all-errors -o /dev/null http://localhost:3000
+      - name: Logs
+        if: failure()
+        run: docker compose logs

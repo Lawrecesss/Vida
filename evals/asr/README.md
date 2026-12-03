@@ -1,79 +1,61 @@
-# Transcription accuracy harness
+# Transcription accuracy
 
-Answers one question the rest of the repo cannot: **did that change actually
-improve the words?**
+Scores word and character error rate against hand-corrected references.
 
-Everything in `evals/` above this directory is LLM-judged *visual analysis*
-quality. It is structurally the wrong shape for transcription — there is a
-correct answer here, and it is a string. So this is a sibling module, not an
-extra arm: fixtures pair media with a hand-corrected reference, and scoring is
-`jiwer` word- and character-error rate rather than a judge model.
-
-Without this, every accuracy change is a guess. With it, each one is a number
-against the same fixtures before and after.
-
-## Install
+## Run
 
 ```bash
-uv pip install -e '.[eval]'     # adds jiwer
-```
-
-## Running it
-
-```bash
-# 1. Transcribe. Cached per (fixture, config) — re-runs cost nothing.
+uv pip install -e '.[eval]'
 python -m evals.asr.run run --configs openrouter:openai/whisper-large-v3,local:medium
-
-# 2. Score the cached hypotheses. Free and offline.
 python -m evals.asr.run score
-
-# 3. Table.
 python -m evals.asr.run report
 ```
 
-`run` and `score` are separate so that revising the normalisation in `score.py`
-re-runs no ASR.
+Hypotheses are cached per fixture and configuration, so scoring runs offline.
 
-Flags on `run`, each of which becomes part of the cached config label so an
-A/B lands in two files rather than overwriting one:
+Flags for `run`, each recorded in the configuration label:
 
-- `--glossary` — pass each fixture's glossary terms to the backend (stream 3)
-- `--dialogue-filter 'pan=mono|c0=FC'` — dialogue isolation before the downmix (stream 4)
-- `--silence-aware` — snap chunk boundaries to silence (stream 5)
-- `--no-audio-filter` — baseline with the denoise chain off
-- `--chunk-seconds` / `--prompt` / `--force`
+| Flag | Effect |
+|---|---|
+| `--glossary` | Use each fixture's glossary |
+| `--dialogue-filter` | Filter in the source channel layout |
+| `--no-audio-filter` | No denoise chain |
+| `--adaptive-denoise` | Measured denoise chain |
+| `--silence-aware` | Split in pauses |
+| `--speech-isolation` | Transcribe separated vocals |
+| `--isolation-model` | Separation model |
+| `--isolation-filter` | Filter on the vocals |
+| `--isolation-prefilter` | Filter before separation |
+
+Also `--chunk-seconds`, `--prompt` and `--force`. The isolation flags other than
+`--speech-isolation` take effect only with it.
+
+### Judging speech isolation
+
+```bash
+python -m evals.asr.run run --configs openrouter:openai/whisper-large-v3
+python -m evals.asr.run run --configs openrouter:openai/whisper-large-v3 --no-audio-filter
+python -m evals.asr.run run --configs openrouter:openai/whisper-large-v3 --speech-isolation
+python -m evals.asr.run run --configs openrouter:openai/whisper-large-v3 --speech-isolation \
+  --isolation-filter 'highpass=f=100,afftdn=nr=20:nf=-30,lowpass=f=7000,loudnorm=I=-16:TP=-1.5:LRA=11'
+python -m evals.asr.run run --configs openrouter:openai/whisper-large-v3 --speech-isolation \
+  --isolation-prefilter 'afftdn=nr=20:nf=-30'
+```
 
 ## Fixtures
 
-`fixtures/manifest.json` (start from `manifest.example.json`) lists clips and
-their references. **The clips are gitignored and the references are not** —
-movie footage is copyrighted, the transcripts are ours. A fixture whose media
-is missing is skipped with a note, so a fresh clone still runs.
+List clips and references in `fixtures/manifest.json`, starting from
+`manifest.example.json`. Clips are gitignored; references are committed. A
+fixture with missing media is skipped.
 
-Building the ground truth, given that no labeled data exists today:
+1. Choose 4–5 clips of 60–120 s: quiet dialogue, dialogue over music, a noisy
+   scene, accented speech and many proper names.
+2. Draft with `vida transcribe clip.mp4 -o clip.srt`.
+3. Correct it by hand and save as `fixtures/<id>.reference.srt`. Timecodes are
+   ignored.
+4. Record a baseline before changing a setting.
 
-1. Pick 4–5 clips of 60–120s: quiet dialogue, dialogue under a music bed, a
-   noisy action scene, accented speech, and one rich in character names — the
-   last doubles as the glossary fixture.
-2. Transcribe once with the best config you have: `vida transcribe clip.mp4 -o clip.srt`.
-3. Hand-correct that `.srt` against the clip and save it as
-   `fixtures/<id>.reference.srt`. Timestamps do not need to be frame-accurate;
-   WER scores joined text and the harness throws the timecodes away.
-4. Record a baseline **before** changing anything, then re-run after each change.
+## Reading results
 
-Don't reuse `vids/test2.mp4` from `tests/_samples.py`. That is a generic
-action-camera clip for pipeline unit tests, and mixing it in conflates CI
-fixtures with accuracy fixtures.
-
-## Reading the result
-
-Read the **deleted** column before the WER. Whisper's failure under a music bed
-is not mistranscription, it is silence — lines that simply never come back — and
-a WER made of deletions has a different fix from one made of substitutions.
-
-Per-clip-type WER is reported separately for the same reason the visual harness
-never pools descriptive and temporal scores: a quiet clip and a music-heavy one
-average into a number describing neither.
-
-A change earns its default only when it moves these numbers on real fixtures.
-Every knob the accuracy work added ships **off**.
+Check **deletions** first: missing speech needs a different fix from wrong words.
+Results are split by clip type.

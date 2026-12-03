@@ -7,11 +7,20 @@ DEV     := -f compose.yaml -f compose.dev.yaml
 PY      := ./.venv/bin/python
 
 .DEFAULT_GOAL := help
-.PHONY: help build up dev down restart logs ps shell-backend shell-frontend clean test lint
+.PHONY: install wheels help build up dev down restart logs ps shell-backend shell-frontend clean test lint
 
 help: ## Show this help
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) \
 		| awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2}'
+
+install: ## Install every leaf (editable), dev tools and backend deps into .venv
+	uv venv --allow-existing
+	uv pip install -e '.[dev]'
+	cd backend && uv pip install --python ../.venv -r requirements.txt
+
+wheels: ## Build vida-sdk and every leaf into dist/
+	rm -rf dist vida/*/_pkg/build vida/*/_pkg/*.egg-info
+	uv build --all-packages --wheel -o dist
 
 build: ## Build both images
 	$(COMPOSE) build

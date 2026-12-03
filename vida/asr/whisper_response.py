@@ -18,7 +18,7 @@ from __future__ import annotations
 import math
 
 from vida.asr.silence import DEFAULT_NO_SPEECH_THRESHOLD, is_repetition_loop, is_silence
-from vida.types import Segment, Transcript
+from vida.common.types import Segment, Transcript
 
 __all__ = ["read_bytes", "to_transcript", "logprob_to_confidence", "get_field"]
 

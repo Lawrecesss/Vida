@@ -8,7 +8,7 @@ import uuid
 
 from fastapi import HTTPException
 
-from vida import Vida
+from vida.client import Vida
 
 UPLOAD_DIR = os.path.abspath(os.getenv("VIDA_UPLOAD_DIR", "/tmp/vida_uploads"))
 os.makedirs(UPLOAD_DIR, exist_ok=True)

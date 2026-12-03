@@ -1,0 +1,10 @@
+# Every leaf package: the folder holding its source and _pkg/, relative to the repo root.
+# Listed in dependency order. Read without a YAML parser, so keep it a plain `- path` list.
+- vida/common
+- vida/media
+- vida/asr
+- vida/translate
+- vida/analyze
+- vida/separation
+- vida/client
+- vida/agent

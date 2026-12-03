@@ -6,8 +6,8 @@ from vida.asr.base import Transcriber
 from vida.asr.local_backend import LocalTranscriber
 from vida.asr.openai_backend import OpenAITranscriber
 from vida.asr.openrouter_backend import OpenRouterTranscriber
-from vida.config import ASRConfig
-from vida.errors import ConfigurationError
+from vida.common.config import ASRConfig
+from vida.common.errors import ConfigurationError
 
 __all__ = [
     "Transcriber",

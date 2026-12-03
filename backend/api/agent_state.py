@@ -21,7 +21,7 @@ def get_agent():
                 detail="The chat agent is not installed. Run: pip install 'vida-sdk[agent]'",
             ) from exc
 
-        from vida.errors import ConfigurationError, MissingDependencyError
+        from vida.common.errors import ConfigurationError, MissingDependencyError
 
         try:
             _agent = VidaAgent(get_vida())

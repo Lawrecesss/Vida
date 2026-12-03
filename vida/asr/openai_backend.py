@@ -12,9 +12,9 @@ import asyncio
 
 from vida.asr.base import Transcriber
 from vida.asr.whisper_response import read_bytes, to_transcript
-from vida.config import ASRConfig
-from vida.errors import MissingDependencyError, TranscriptionError
-from vida.types import Transcript
+from vida.common.config import ASRConfig
+from vida.common.errors import MissingDependencyError, TranscriptionError
+from vida.common.types import Transcript
 
 __all__ = ["OpenAITranscriber"]
 
